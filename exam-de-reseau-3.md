@@ -548,3 +548,37 @@ show logging
 ```bash
 show running-config | include aaa
 ```
+### configuration ssh et telnet
+
+´´´
+enable
+configure terminal
+hostname S1-CSW-01
+
+# Définir un nom de domaine
+ip domain-name formation.lab
+
+# Générer des clés RSA
+crypto key generate rsa
+# Lorsqu'on vous le demande, choisissez une taille de clé d'au moins 1024 bits
+# Exemple: 1024
+
+# Configurer un nom d'utilisateur et un mot de passe
+username admin privilege 15 secret adminpassword
+
+# Configurer les lignes VTY pour SSH et Telnet
+line vty 0 4
+login local
+transport input ssh telnet
+exit
+
+# Activer SSH version 2
+ip ssh version 2
+
+# Configurer un timeout pour les sessions SSH
+ip ssh time-out 60
+ip ssh authentication-retries 2
+
+exit
+
+´´´
