@@ -550,26 +550,41 @@ show running-config | include aaa
 ```
 ### configuration ssh et telnet
 
-´´´enable
+Oui, vous pouvez configurer vos routeurs et commutateurs pour permettre l'accès via SSH (Secure Shell) ou Telnet. Cependant, il est recommandé d'utiliser SSH car il est sécurisé, tandis que Telnet transmet les données en texte clair et est considéré comme non sécurisé.
+
+
+### Configuration Complète de l'Accès SSH et Telnet sur un Commutateur
+
+Voici un exemple de configuration complète combinant SSH et Telnet pour un commutateur :
+
+```bash
+enable
 configure terminal
 hostname S1-CSW-01
+
 # Définir un nom de domaine
 ip domain-name formation.lab
+
 # Générer des clés RSA
 crypto key generate rsa
 # Lorsqu'on vous le demande, choisissez une taille de clé d'au moins 1024 bits
 # Exemple: 1024
+
 # Configurer un nom d'utilisateur et un mot de passe
 username admin privilege 15 secret adminpassword
+
 # Configurer les lignes VTY pour SSH et Telnet
 line vty 0 4
 login local
 transport input ssh telnet
 exit
+
 # Activer SSH version 2
 ip ssh version 2
+
 # Configurer un timeout pour les sessions SSH
 ip ssh time-out 60
 ip ssh authentication-retries 2
+
 exit
-´´´
+```
