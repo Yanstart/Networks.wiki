@@ -356,16 +356,51 @@ Configurer les paramètres WIFI de base via l'interface web du WRT300N.
 #### S1-L3 et S2-L3
 
 1. **Configurer les tunnels IPv6.**
+Pour la configuration des tunnels IPv6 entre les switches L3 (S1-L3 et S2-L3), nous allons utiliser des adresses IP privées logiques pour les tunnels. Voici la configuration avec les adresses IP de destination proposées :
+
+##### Plages d'Adresses IPv4 et IPv6 pour les Tunnels
+
+1. **Tunnel IPv4 entre S1-L3 et S2-L3**
+   - **Source** (S1-L3): 192.168.3.1
+   - **Destination** (S2-L3): 192.168.3.2
+
+2. **Tunnel IPv6 entre S1-L3 et S2-L3**
+   - **Source** (S1-L3): 2001:db8:3::1/64
+   - **Destination** (S2-L3): 2001:db8:3::2/64
+
+### Configuration des Tunnels IPv6
+
+#### S1-L3
+
+1. **Configurer le tunnel IPv6:**
 
 ```plaintext
+enable
+configure terminal
 interface tunnel 0
 ip address 192.168.3.1 255.255.255.0
 ipv6 address 2001:db8:3::1/64
 tunnel source gi0/1
 tunnel mode ipv6ip
-tunnel destination <IP_DESTINATION>
+tunnel destination 192.168.3.2
 no shutdown
 exit
 ```
 
-Répéter pour les deux switches L3.
+#### S2-L3
+
+1. **Configurer le tunnel IPv6:**
+
+```plaintext
+enable
+configure terminal
+interface tunnel 0
+ip address 192.168.3.2 255.255.255.0
+ipv6 address 2001:db8:3::2/64
+tunnel source gi0/1
+tunnel mode ipv6ip
+tunnel destination 192.168.3.1
+no shutdown
+exit
+```
+
