@@ -1,337 +1,145 @@
-### Étape 1: Configuration de Base des Commutateurs et Routeurs
+### Connexion des Équipements
+La topologie décrite ci-dessous devrait permettre de configurer et de tester tous les concepts listés. Assure-toi que chaque équipement est connecté comme spécifié pour éviter toute confusion lors de la configuration.
 
-Commençons par configurer la base des commutateurs et des routeurs. 
+### Suivi de la Configuration
 
-#### Configuration de Base des Commutateurs
+1. **Configurer la base de S1-CSW-01 et R1.**
+2. **Configurer les VLANs et VTP.**
+3. **Configurer les trunks et EtherChannel.**
+4. **Configurer le routage dynamique sur R1, R2, R3.**
+5. **Configurer NAT et ACL sur R1, R2.**
+6. **Configurer HSRP sur R1, R2.**
+7. **Configurer SNMP et Syslog sur tous les routeurs.**
+8. **Configurer AAA sur tous les routeurs.**
+9. **Configurer WIFI sur WRT300N.**
+10. **Configurer les tunnels IPv6 entre S1-L3 et S2-L3.**
 
-1. **S1-CSW-01**
+Si tout est en ordre, nous pouvons commencer par la première étape de configuration. Ajoute ces équipements et connexions dans Cisco Packet Tracer.
 
-```
-enable
-configure terminal
-hostname S1-CSW-01
-ip domain-name formation.lab
-crypto key generate rsa
-1024
-username admin privilege 15 secret adminpassword
-interface range fa0/1-5
-no shutdown
-exit
-```
+### Topologie Réseau 
 
-2. **S2-CSW-01**
+1. **Commutateurs (L2 et L3)**
+   - **S1-CSW-01** (Cisco 2960)
+   - **S2-CSW-01** (Cisco 2960)
+   - **S3-CSW-01** (Cisco 2960)
+   - **S1-L3** (Cisco 3560)
+   - **S2-L3** (Cisco 3560)
 
-```
-enable
-configure terminal
-hostname S2-CSW-01
-ip domain-name formation.lab
-crypto key generate rsa
-1024
-username admin privilege 15 secret adminpassword
-interface range fa0/1-2, fa0/3
-no shutdown
-exit
-```
+2. **Routeurs**
+   - **R1** (Cisco 2911)
+   - **R2** (Cisco 2911)
+   - **R3** (Cisco 2911)
+   - **ISP** (Cisco 2911)
+   - **PC-Internet** (PC pour simuler Internet)
 
-3. **S3-CSW-01**
+3. **Point d'accès WIFI**
+   - **WIFI-AP** (Cisco WRT300N)
 
-```
-enable
-configure terminal
-hostname S3-CSW-01
-ip domain-name formation.lab
-crypto key generate rsa
-1024
-username admin privilege 15 secret adminpassword
-interface range fa0/1-2, fa0/3
-no shutdown
-exit
-```
+4. **Clients**
+   - **PC1**, **PC2**, **PC3**
 
-4. **S1-L3**
+5. **Serveur**
+   - **Server**
 
-```
-enable
-configure terminal
-hostname S1-L3
-ip domain-name formation.lab
-crypto key generate rsa
-1024
-username admin privilege 15 secret adminpassword
-interface range gi0/0-1
-no shutdown
-exit
-```
+#### Connexions et Ports Révisés
 
-5. **S2-L3**
+1. **Connexions des Commutateurs**
 
-```
-enable
-configure terminal
-hostname S2-L3
-ip domain-name formation.lab
-crypto key generate rsa
-1024
-username admin privilege 15 secret adminpassword
-interface range gi0/0-1
-no shutdown
-exit
-```
+   - **S1-CSW-01** à **S1-L3**:
+     - **Fa0/1** (S1-CSW-01) à **Gi0/1** (S1-L3)
+   - **S2-CSW-01** à **S2-L3**:
+     - **Fa0/1** (S2-CSW-01) à **Gi0/1** (S2-L3)
+   - **S3-CSW-01** à **S2-L3**:
+     - **Fa0/1** (S3-CSW-01) à **Gi0/2** (S2-L3)
+   - **Trunks entre S1-CSW-01, S2-CSW-01 et S3-CSW-01**:
+     - **Fa0/13** à **Fa0/14** sur chaque commutateur
 
-#### Configuration de Base des Routeurs
+2. **Connexions des Routeurs pour HSRP**
 
-1. **R1**
+   - **R1** et **R2** connectés à **S1-L3**:
+     - **Gi0/0** (R1) à **Gi0/2** (S1-L3)
+     - **Gi0/0** (R2) à **Gi0/3** (S1-L3)
+   - **R3** connecté à **S2-L3**:
+     - **Gi0/0** (R3) à **Gi0/2** (S2-L3)
+   - **R1** connecté à **ISP**:
+     - **Gi0/1** (R1) à **Gi0/0** (ISP)
+   - **R2** connecté à **ISP**:
+     - **Gi0/1** (R2) à **Gi0/1** (ISP)
 
-```
-enable
-configure terminal
-hostname R1
-ip domain-name formation.lab
-crypto key generate rsa
-1024
-username admin privilege 15 secret adminpassword
-interface g0/0
-description Connection to S1-CSW-01
-ip address 192.168.10.1 255.255.255.0
-ipv6 address 2001:db8:10::1/64
-no shutdown
-exit
-interface g0/1
-description Connection to ISP
-ip address 203.0.113.1 255.255.255.252
-ipv6 address 2001:db8:1::1/64
-no shutdown
-exit
-```
+3. **Connexions du Point d'accès WIFI**
 
-2. **R2**
+   - **WIFI-AP** (Cisco WRT300N) à **S1-CSW-01**:
+     - **Ethernet port** (WIFI-AP) à **Fa0/3** (S1-CSW-01)
 
-```
-enable
-configure terminal
-hostname R2
-ip domain-name formation.lab
-crypto key generate rsa
-1024
-username admin privilege 15 secret adminpassword
-interface g0/0
-description Connection to S2-CSW-01
-ip address 192.168.20.1 255.255.255.0
-ipv6 address 2001:db8:20::1/64
-no shutdown
-exit
-```
+4. **Connexions des Clients et Serveur**
 
-3. **R3**
+   - **PC1** à **S1-CSW-01**:
+     - **Fa0/4** (S1-CSW-01)
+   - **PC2** à **S2-CSW-01**:
+     - **Fa0/4** (S2-CSW-01)
+   - **PC3** à **S3-CSW-01**:
+     - **Fa0/4** (S3-CSW-01)
+   - **Server** à **S1-CSW-01**:
+     - **Fa0/5** (S1-CSW-01)
 
-```
-enable
-configure terminal
-hostname R3
-ip domain-name formation.lab
-crypto key generate rsa
-1024
-username admin privilege 15 secret adminpassword
-interface g0/0
-description Connection to S3-CSW-01
-ip address 192.168.30.1 255.255.255.0
-ipv6 address 2001:db8:30::1/64
-no shutdown
-exit
-```
+### Plages d'Adresses IPv4 et IPv6
 
-4. **ISP**
+1. **VLAN 10 (Servers)**
+   - IPv4: 192.168.10.0/24
+   - IPv6: 2001:db8:10::/64
 
-```
-enable
-configure terminal
-hostname ISP
-ip domain-name formation.lab
-crypto key generate rsa
-1024
-username admin privilege 15 secret adminpassword
-interface g0/0
-description Connection to R1
-ip address 203.0.113.2 255.255.255.252
-ipv6 address 2001:db8:1::2/64
-no shutdown
-exit
-interface g0/1
-description Connection to PC-Internet
-ip address 198.51.100.1 255.255.255.0
-ipv6 address 2001:db8:100::1/64
-no shutdown
-exit
-```
+2. **VLAN 20 (Production)**
+   - IPv4: 192.168.20.0/24
+   - IPv6: 2001:db8:20::/64
 
-5. **PC-Internet** (Configurer avec une adresse IP statique)
-   - IPv4: 198.51.100.2/24
-   - IPv6: 2001:db8:100::2/64
-   - Passerelle: 198.51.100.1 (IPv4), 2001:db8:100::1 (IPv6)
+3. **VLAN 30 (IT)**
+   - IPv4: 192.168.30.0/24
+   - IPv6: 2001:db8:30::/64
 
-### Étape 2: Configuration des VLANs et VTP
+4. **Réseau entre R1, R2 et ISP**
+   - IPv4: 203.0.113.0/30 (entre R1 et ISP)
+   - IPv4: 203.0.113.4/30 (entre R2 et ISP)
+   - IPv6: 2001:db8:1::/64
 
-1. **S1-CSW-01**
+5. **DHCP Pool**
+   - Configuré sur le routeur R1 pour les VLANs
 
-```
-vlan 10
-name Servers
-vlan 20
-name Production
-vlan 30
-name IT
-exit
-interface range fa0/1-2, fa0/13-14
-switchport mode trunk
-switchport trunk allowed vlan 10,20,30
-no shutdown
-exit
-vtp domain formation
-vtp password cisco
-vtp mode server
-exit
-```
+### Connexions Vérifiées pour Chaque Concept
 
-2. **S2-CSW-01 et S3-CSW-01**
+1. **Configuration de Base des Commutateurs et Routeurs**
+   - S1-CSW-01, S2-CSW-01, S3-CSW-01, S1-L3, S2-L3, R1, R2, R3, ISP.
 
-```
-vlan 10
-name Servers
-vlan 20
-name Production
-vlan 30
-name IT
-exit
-interface range fa0/1-2, fa0/13-14
-switchport mode trunk
-switchport trunk allowed vlan 10,20,30
-no shutdown
-exit
-vtp domain formation
-vtp password cisco
-vtp mode client
-exit
-```
+2. **VLAN et VTP**
+   - Configuré sur S1-CSW-01, S2-CSW-01, S3-CSW-01 pour les VLANs 10, 20, 30.
 
-### Étape 3: Trunks et EtherChannel
+3. **Trunks et EtherChannel**
+   - Trunks configurés entre S1-CSW-01, S2-CSW-01 et S3-CSW-01 sur les ports Fa0/13-14.
+   - EtherChannel configuré sur S1-CSW-01, S2-CSW-01, S3-CSW-01.
 
-1. **S1-CSW-01**
+4. **Routage Dynamique (EIGRP et OSPF)**
+   - R1, R2 et R3 configurés pour EIGRP et OSPF pour IPv4 et IPv6.
 
-```
-interface range fa0/13-14
-switchport mode trunk
-channel-group 1 mode active
-no shutdown
-exit
-interface port-channel 1
-switchport mode trunk
-switchport trunk allowed vlan 10,20,30
-no shutdown
-exit
-```
+5. **NAT (Network Address Translation)**
+   - NAT configuré sur R1, R2 pour la translation d'adresses.
 
-Répète la configuration d'EtherChannel pour **S2-CSW-01** et **S3-CSW-01**.
+6. **ACL (Access Control Lists)**
+   - ACL configurées sur R1, R2 pour IPv4 et IPv6.
 
-### Étape 4: Routage Dynamique
+7. **HSRP (Hot Standby Router Protocol)**
+   - R1 et R2 configurés pour HSRP sur le réseau 192.168.10.0/24.
 
-1. **R1**
+8. **SNMP (Simple Network Management Protocol)**
+   - SNMP configuré sur R1, R2, R3, ISP pour le monitoring.
 
-```
-router eigrp 1
-network 192.168.10.0 0.0.0.255
-network 203.0.113.0 0.0.0.3
-exit
-ipv6 router eigrp 1
-exit
-interface g0/0
-ipv6 eigrp 1
-exit
-interface g0/1
-ipv6 eigrp 1
-exit
-```
+9. **Syslog**
+   - Syslog configuré sur R1, R2, R3, ISP pour la journalisation des événements.
 
-Répète pour **R2** et **R3** avec les adresses IP appropriées.
+10. **AAA (Authentication, Authorization, Accounting)**
+    - AAA configuré sur R1, R2, R3, ISP.
 
-### Étape 5: NAT et ACL
+11. **WIFI**
+    - WIFI configuré sur le WRT300N.
 
-1. **R1**
+12. **Switch L3 et Tunnels IPv6**
+    - Tunnels IPv6 configurés entre S1-L3 et S2-L3.
 
-```
-interface g0/0
-ip nat inside
-exit
-interface g0/1
-ip nat outside
-exit
-ip nat inside source list 1 interface g0/1 overload
-access-list 1 permit 192.168.10.0 0.0.0.255
-```
-
-Répète pour les autres routeurs en ajustant les interfaces.
-
-### Étape 6: HSRP
-
-1. **R1**
-
-```
-interface g0/0
-standby 1 ip 192.168.10.254
-standby 1 priority 110
-standby 1 preempt
-standby 1 track 1 decrement 20
-exit
-```
-
-Répète pour **R2** et **R3**.
-
-### Étape 7: SNMP et Syslog
-
-1. **R1**
-
-```
-snmp-server community public RO
-snmp-server community private RW
-logging 192.168.10.1
-```
-
-Répète pour les autres équipements.
-
-### Étape 8: AAA
-
-1. **R1**
-
-```
-aaa new-model
-aaa authentication login default local
-aaa authorization exec default local
-username admin secret adminpassword
-```
-
-Répète pour les autres équipements.
-
-### Étape 9: WIFI
-
-1. **WRT300N**
-
-- Configure les paramètres WIFI de base via l'interface web.
-
-### Étape 10: Switch L3 et Tunnels IPv6
-
-1. **S1-L3 et S2-L3**
-
-```
-interface tunnel 0
-ip address 192.168.3.1 255.255.255.0
-ipv6 address 2001:db8:3::1/64
-tunnel source gi0/1
-tunnel mode ipv6ip
-tunnel destination <IP_DESTINATION>
-no shutdown
-exit
-```
-
-Répète pour les deux switches L3.
-
-### Vérification des Configurations
